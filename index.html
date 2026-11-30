@@ -5,145 +5,230 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#102c3a">
-<title>Boricua Translator 🇵🇷</title>
+<title>Boricua & Filipino Translator</title>
 <style>
-* { box-sizing: border-box; }
+* { box-sizing:border-box; }
 body {
-  margin: 0;
-  padding: 24px 18px;
-  background: #102c3a;
-  color: white;
-  font-family: -apple-system, sans-serif;
+  margin:0; padding:22px 16px;
+  background:#102c3a; color:white;
+  font-family:-apple-system,sans-serif;
 }
-.app { max-width: 500px; margin: auto; }
-header { text-align: center; margin: 20px 0 28px; }
-.flag { font-size: 42px; }
-h1 { margin: 8px 0; font-size: 27px; }
-.sub { color: #b9cbd2; font-size: 14px; }
+.app { max-width:500px; margin:auto; }
+header { text-align:center; margin:18px 0 25px; }
+.flag { font-size:40px; }
+h1 { font-size:25px; margin:8px 0; }
+.sub { color:#b9cbd2; font-size:14px; }
 .card {
-  background: #1c4050;
-  padding: 18px;
-  border-radius: 18px;
-  margin-bottom: 16px;
+  background:#1c4050; padding:17px;
+  border-radius:18px; margin-bottom:15px;
 }
-label { display:block; margin-bottom: 10px; font-weight: 600; }
+label { display:block; font-weight:600; margin-bottom:9px; }
 select, textarea {
-  width: 100%;
-  padding: 14px;
-  border-radius: 12px;
-  border: 0;
-  font-size: 16px;
-  background: #f5f7f8;
-  color: #172c36;
+  width:100%; padding:13px;
+  border:0; border-radius:11px;
+  font-size:16px; background:#f5f7f8;
+  color:#172c36;
 }
-textarea { min-height: 110px; resize: vertical; }
+textarea { min-height:115px; resize:vertical; }
 button {
-  border: 0;
-  padding: 15px;
-  border-radius: 12px;
-  font-size: 16px;
-  font-weight: 650;
-  cursor: pointer;
+  border:0; border-radius:12px;
+  padding:14px; font-size:15px;
+  font-weight:650; cursor:pointer;
 }
-.primary { background: #f4b942; color: #172c36; width:100%; }
-.secondary { background: #315b6b; color:white; }
-.buttons { display:flex; gap:10px; margin-top:12px; }
-.buttons button { flex:1; }
+.primary { background:#f4b942; color:#172c36; width:100%; }
+.secondary { background:#315b6b; color:white; flex:1; }
+.buttons { display:flex; gap:9px; margin-top:12px; }
 .output {
-  min-height: 100px;
-  padding: 15px;
-  background: #102c3a;
-  border-radius: 12px;
-  line-height: 1.6;
+  min-height:95px; padding:14px;
+  background:#102c3a; border-radius:12px;
+  line-height:1.6; overflow-wrap:anywhere;
 }
-.small { color:#b9cbd2; font-size:12px; margin-top:14px; text-align:center; }
+.small { color:#b9cbd2; font-size:12px; text-align:center; }
+.status { color:#f4d58b; font-size:13px; margin-top:10px; }
+.swap { width:100%; margin:10px 0; background:#315b6b;color:white; }
 </style>
 </head>
 <body>
 <main class="app">
+
 <header>
-<div class="flag">🇵🇷</div>
-<h1>Boricua Translator</h1>
-<div class="sub">Your Puerto Rican Spanish companion</div>
+<div class="flag">🇵🇷 🇵🇭</div>
+<h1>Boricua & Filipino Translator</h1>
+<div class="sub">Understand each other, wherever you are ❤️</div>
 </header>
 
 <section class="card">
-<label for="direction">Translation direction</label>
-<select id="direction">
-<option value="es-en">Puerto Rican Spanish → English</option>
-<option value="en-es">English → Puerto Rican Spanish</option>
+<label for="sourceLang">Translate FROM</label>
+<select id="sourceLang">
+<option value="en">🇺🇸 English</option>
+<option value="es">🇵🇷 Spanish (Puerto Rican variety)</option>
+<option value="tl">🇵🇭 Tagalog / Filipino</option>
+<option value="ilo">🇵🇭 Ilocano / Iloko</option>
+</select>
+
+<button class="swap" onclick="swapLanguages()">⇅ Swap languages</button>
+
+<label for="targetLang">Translate TO</label>
+<select id="targetLang">
+<option value="es">🇵🇷 Spanish (Puerto Rican variety)</option>
+<option value="en">🇺🇸 English</option>
+<option value="tl">🇵🇭 Tagalog / Filipino</option>
+<option value="ilo">🇵🇭 Ilocano / Iloko</option>
 </select>
 </section>
 
 <section class="card">
 <label for="source">Your message</label>
-<textarea id="source" placeholder="Type or paste something here..."></textarea>
-<button class="primary" style="margin-top:12px" onclick="translateText()">Translate ✨</button>
+<textarea id="source" placeholder="Type a message here..."></textarea>
+<button class="primary" style="margin-top:12px" onclick="translateText()">
+Translate ✨
+</button>
+<div id="status" class="status"></div>
 </section>
 
 <section class="card">
 <label>Translation</label>
-<div class="output" id="result">Your translation will appear here.</div>
+<div id="result" class="output">
+Your translation will appear here.
+</div>
+
 <div class="buttons">
 <button class="secondary" onclick="speak()">🔊 Listen</button>
 <button class="secondary" onclick="copyResult()">📋 Copy</button>
 </div>
+
+<p class="small" style="margin-top:14px">
+Choose Listen to hear the translation or Read it on your screen.
+</p>
 </section>
 
-<p class="small">Made with ❤️ for understanding Puerto Rican Spanish.</p>
+<section class="card">
+<label>Language expressions 🇵🇷</label>
+<div style="line-height:1.9;font-size:14px">
+<strong>Wepa!</strong> — Hey! / An excited greeting<br>
+<strong>¿Qué es la que hay?</strong> — What's up?<br>
+<strong>Brutal</strong> — Awesome!<br>
+<strong>Corillo</strong> — Crew / group of friends<br>
+<strong>Bendito</strong> — An expression of sympathy or affection
+</div>
+</section>
+
+<p class="small">
+Made with ❤️ for Puerto Rican and Filipino conversations.
+</p>
 </main>
 
 <script>
+const languages = {
+  en: { name:"English", voice:"en-US" },
+  es: { name:"Puerto Rican Spanish", voice:"es-PR" },
+  tl: { name:"Tagalog", voice:"fil-PH" },
+  ilo: { name:"Ilocano", voice:"fil-PH" }
+};
+
 async function translateText() {
   const input = document.getElementById("source").value.trim();
-  const direction = document.getElementById("direction").value;
+  const from = document.getElementById("sourceLang").value;
+  const to = document.getElementById("targetLang").value;
   const result = document.getElementById("result");
+  const status = document.getElementById("status");
 
   if (!input) {
-    result.textContent = "Please enter something first.";
+    status.textContent = "Please enter a message first.";
+    return;
+  }
+
+  if (from === to) {
+    status.textContent = "Choose two different languages.";
+    return;
+  }
+
+  if (new TextEncoder().encode(input).length > 500) {
+    status.textContent = "Please keep your message under 500 bytes.";
     return;
   }
 
   result.textContent = "Translating...";
+  status.textContent = "Connecting to translation service...";
 
   try {
-    const from = direction === "es-en" ? "es" : "en";
-    const to = direction === "es-en" ? "en" : "es";
-    const url = "https://api.mymemory.translated.net/get?q=" +
-      encodeURIComponent(input) + "&langpair=" + from + "|" + to;
+    const pair = from + "|" + to;
+    const url =
+      "https://api.mymemory.translated.net/get?q=" +
+      encodeURIComponent(input) +
+      "&langpair=" + encodeURIComponent(pair);
 
     const response = await fetch(url);
+    if (!response.ok) throw new Error("Network error");
+
     const data = await response.json();
 
-    if (data.responseStatus !== 200) throw new Error("Translation unavailable");
-
-    let translation = data.responseData.translatedText;
-
-    if (direction === "en-es") {
-      translation = "🇵🇷 " + translation;
+    if (data.responseStatus !== 200 ||
+        !data.responseData ||
+        !data.responseData.translatedText) {
+      throw new Error(data.responseDetails || "Translation unavailable");
     }
 
-    result.textContent = translation;
+    result.textContent = data.responseData.translatedText;
+    status.textContent = "Translation complete!";
+
+    if (from === "es") {
+      status.textContent +=
+        " Note: General Spanish translation; Puerto Rican expressions may need context.";
+    }
+
+    if (from === "ilo" || to === "ilo") {
+      status.textContent +=
+        " Ilocano support is experimental and needs testing.";
+    }
+
   } catch (error) {
-    result.textContent = "Sorry! Translation unavailable. Please try again.";
+    result.textContent =
+      "Sorry! This language pair may not be supported by the free service. Try another pair.";
+    status.textContent = "Translation unavailable. " + error.message;
   }
+}
+
+function swapLanguages() {
+  const from = document.getElementById("sourceLang");
+  const to = document.getElementById("targetLang");
+  const oldFrom = from.value;
+  from.value = to.value;
+  to.value = oldFrom;
 }
 
 function speak() {
   const text = document.getElementById("result").textContent;
-  if (!text || text.includes("will appear") || text.includes("Translating")) return;
+
+  if (!text || text.includes("appear") ||
+      text.includes("Translating") ||
+      text.includes("Sorry!")) return;
+
+  if (!window.speechSynthesis) {
+    document.getElementById("status").textContent =
+      "Speech playback is unavailable in this browser.";
+    return;
+  }
 
   speechSynthesis.cancel();
+
+  const language = document.getElementById("targetLang").value;
   const voice = new SpeechSynthesisUtterance(text);
-  voice.lang = document.getElementById("direction").value === "es-en" ? "en-US" : "es-PR";
-  voice.rate = 0.95;
+
+  voice.lang = languages[language].voice;
+  voice.rate = 0.92;
   speechSynthesis.speak(voice);
 }
 
-function copyResult() {
+async function copyResult() {
   const text = document.getElementById("result").textContent;
-  if (text && navigator.clipboard) {
-    navigator.clipboard.writeText(text);
+
+  try {
+    await navigator.clipboard.writeText(text);
+    document.getElementById("status").textContent = "Copied!";
+  } catch (error) {
+    document.getElementById("status").textContent =
+      "Copy unavailable. You can select the translation manually.";
   }
 }
 </script>
