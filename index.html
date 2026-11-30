@@ -79,8 +79,16 @@ button {
 
 <section class="card">
 <label for="source">Your message</label>
-<textarea id="source" placeholder="Type a message here..."></textarea>
-<button class="primary" style="margin-top:12px" onclick="translateText()">
+<textarea id="source" placeholder="Type or speak here..."></textarea>
+
+<button id="micButton" class="primary"
+style="margin-top:12px;background:#e7a8a8"
+onclick="toggleListening()">
+🎤 Tap to Speak
+</button>
+
+<button class="primary" style="margin-top:10px"
+onclick="translateText()">
 Translate ✨
 </button>
 <div id="status" class="status"></div>
@@ -125,7 +133,78 @@ const languages = {
   tl: { name:"Tagalog", voice:"fil-PH" },
   ilo: { name:"Ilocano", voice:"fil-PH" }
 };
+let recognition;
+let listening = false;
 
+function toggleListening() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  const button = document.getElementById("micButton");
+  const status = document.getElementById("status");
+
+  if (!SpeechRecognition) {
+    status.textContent =
+      "Speech recognition is not supported here. Try Safari on your iPhone.";
+    return;
+  }
+
+  if (listening && recognition) {
+    recognition.stop();
+    return;
+  }
+
+  const from = document.getElementById("sourceLang").value;
+
+  const speechLanguages = {
+    en: "en-US",
+    es: "es-PR",
+    tl: "fil-PH",
+    ilo: "ilo-PH"
+  };
+
+  recognition = new SpeechRecognition();
+  recognition.lang = speechLanguages[from];
+  recognition.continuous = true;
+  recognition.interimResults = true;
+
+  recognition.onstart = function() {
+    listening = true;
+    button.textContent = "⏹ Tap to Stop";
+    button.style.background = "#e65b5b";
+    status.textContent = "Listening... Speak naturally.";
+  };
+
+  recognition.onresult = function(event) {
+    let transcript = "";
+
+    for (let i = 0; i < event.results.length; i++) {
+      transcript += event.results[i][0].transcript + " ";
+    }
+
+    document.getElementById("source").value =
+      transcript.trim();
+  };
+
+  recognition.onerror = function(event) {
+    status.textContent =
+      "Microphone issue: " + event.error;
+  };
+
+  recognition.onend = function() {
+    listening = false;
+    button.textContent = "🎤 Tap to Speak";
+    button.style.background = "#e7a8a8";
+
+    if (document.getElementById("source").value.trim()) {
+      status.textContent = "Speech captured! Translating...";
+      translateText();
+    }
+  };
+
+  recognition.start();
+}
 async function translateText() {
   const input = document.getElementById("source").value.trim();
   const from = document.getElementById("sourceLang").value;
