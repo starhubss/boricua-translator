@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102c3a">
+<title>Boricua Translator 🇵🇷</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 18px;
+  background: #102c3a;
+  color: white;
+  font-family: -apple-system, sans-serif;
+}
+.app { max-width: 500px; margin: auto; }
+header { text-align: center; margin: 20px 0 28px; }
+.flag { font-size: 42px; }
+h1 { margin: 8px 0; font-size: 27px; }
+.sub { color: #b9cbd2; font-size: 14px; }
+.card {
+  background: #1c4050;
+  padding: 18px;
+  border-radius: 18px;
+  margin-bottom: 16px;
+}
+label { display:block; margin-bottom: 10px; font-weight: 600; }
+select, textarea {
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  border: 0;
+  font-size: 16px;
+  background: #f5f7f8;
+  color: #172c36;
+}
+textarea { min-height: 110px; resize: vertical; }
+button {
+  border: 0;
+  padding: 15px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.primary { background: #f4b942; color: #172c36; width:100%; }
+.secondary { background: #315b6b; color:white; }
+.buttons { display:flex; gap:10px; margin-top:12px; }
+.buttons button { flex:1; }
+.output {
+  min-height: 100px;
+  padding: 15px;
+  background: #102c3a;
+  border-radius: 12px;
+  line-height: 1.6;
+}
+.small { color:#b9cbd2; font-size:12px; margin-top:14px; text-align:center; }
+</style>
+</head>
+<body>
+<main class="app">
+<header>
+<div class="flag">🇵🇷</div>
+<h1>Boricua Translator</h1>
+<div class="sub">Your Puerto Rican Spanish companion</div>
+</header>
+
+<section class="card">
+<label for="direction">Translation direction</label>
+<select id="direction">
+<option value="es-en">Puerto Rican Spanish → English</option>
+<option value="en-es">English → Puerto Rican Spanish</option>
+</select>
+</section>
+
+<section class="card">
+<label for="source">Your message</label>
+<textarea id="source" placeholder="Type or paste something here..."></textarea>
+<button class="primary" style="margin-top:12px" onclick="translateText()">Translate ✨</button>
+</section>
+
+<section class="card">
+<label>Translation</label>
+<div class="output" id="result">Your translation will appear here.</div>
+<div class="buttons">
+<button class="secondary" onclick="speak()">🔊 Listen</button>
+<button class="secondary" onclick="copyResult()">📋 Copy</button>
+</div>
+</section>
+
+<p class="small">Made with ❤️ for understanding Puerto Rican Spanish.</p>
+</main>
+
+<script>
+async function translateText() {
+  const input = document.getElementById("source").value.trim();
+  const direction = document.getElementById("direction").value;
+  const result = document.getElementById("result");
+
+  if (!input) {
+    result.textContent = "Please enter something first.";
+    return;
+  }
+
+  result.textContent = "Translating...";
+
+  try {
+    const from = direction === "es-en" ? "es" : "en";
+    const to = direction === "es-en" ? "en" : "es";
+    const url = "https://api.mymemory.translated.net/get?q=" +
+      encodeURIComponent(input) + "&langpair=" + from + "|" + to;
+
+    const response = await fetch(url);
+    const data = await response.json();
+
+    if (data.responseStatus !== 200) throw new Error("Translation unavailable");
+
+    let translation = data.responseData.translatedText;
+
+    if (direction === "en-es") {
+      translation = "🇵🇷 " + translation;
+    }
+
+    result.textContent = translation;
+  } catch (error) {
+    result.textContent = "Sorry! Translation unavailable. Please try again.";
+  }
+}
+
+function speak() {
+  const text = document.getElementById("result").textContent;
+  if (!text || text.includes("will appear") || text.includes("Translating")) return;
+
+  speechSynthesis.cancel();
+  const voice = new SpeechSynthesisUtterance(text);
+  voice.lang = document.getElementById("direction").value === "es-en" ? "en-US" : "es-PR";
+  voice.rate = 0.95;
+  speechSynthesis.speak(voice);
+}
+
+function copyResult() {
+  const text = document.getElementById("result").textContent;
+  if (text && navigator.clipboard) {
+    navigator.clipboard.writeText(text);
+  }
+}
+</script>
+</body>
+</html>
