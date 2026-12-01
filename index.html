@@ -135,6 +135,8 @@ const languages = {
 };
 let recognition;
 let listening = false;
+let liveFinalText = "";
+let translationQueue = Promise.resolve();
 
 function toggleListening() {
   const SpeechRecognition =
@@ -143,10 +145,11 @@ function toggleListening() {
 
   const button = document.getElementById("micButton");
   const status = document.getElementById("status");
+  const source = document.getElementById("source");
+  const result = document.getElementById("result");
 
   if (!SpeechRecognition) {
-    status.textContent =
-      "Speech recognition is not supported here. Try Safari on your iPhone.";
+    status.textContent = "Speech recognition is unavailable in this browser.";
     return;
   }
 
@@ -156,6 +159,7 @@ function toggleListening() {
   }
 
   const from = document.getElementById("sourceLang").value;
+  const to = document.getElementById("targetLang").value;
 
   const speechLanguages = {
     en: "en-US",
@@ -164,46 +168,93 @@ function toggleListening() {
     ilo: "ilo-PH"
   };
 
+  liveFinalText = "";
+  translationQueue = Promise.resolve();
+
+  source.value = "";
+  result.textContent = "";
+  status.textContent = "Starting live translation...";
+
   recognition = new SpeechRecognition();
-  recognition.lang = speechLanguages[from];
+  recognition.lang = speechLanguages[from] || from;
   recognition.continuous = true;
   recognition.interimResults = true;
 
   recognition.onstart = function() {
     listening = true;
-    button.textContent = "⏹ Tap to Stop";
-    button.style.background = "#e65b5b";
+    button.textContent = "⏹ Stop Live Translation";
     status.textContent = "Listening... Speak naturally.";
   };
 
   recognition.onresult = function(event) {
-    let transcript = "";
+    let interimText = "";
+    let newFinalText = "";
 
-    for (let i = 0; i < event.results.length; i++) {
-      transcript += event.results[i][0].transcript + " ";
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const transcript = event.results[i][0].transcript;
+
+      if (event.results[i].isFinal) {
+        newFinalText += transcript + " ";
+      } else {
+        interimText += transcript;
+      }
     }
 
-    document.getElementById("source").value =
-      transcript.trim();
+    source.value = liveFinalText + newFinalText + interimText;
+
+    if (newFinalText.trim()) {
+      liveFinalText += newFinalText;
+      queueLiveTranslation(newFinalText.trim(), from, to);
+    }
   };
 
   recognition.onerror = function(event) {
-    status.textContent =
-      "Microphone issue: " + event.error;
+    status.textContent = "Microphone issue: " + event.error;
   };
 
   recognition.onend = function() {
     listening = false;
-    button.textContent = "🎤 Tap to Speak";
-    button.style.background = "#e7a8a8";
-
-    if (document.getElementById("source").value.trim()) {
-      status.textContent = "Speech captured! Translating...";
-      translateText();
-    }
+    button.textContent = "🎤 Start Live Translation";
+    status.textContent = "Listening stopped. Your text is saved.";
   };
 
-  recognition.start();
+  try {
+    recognition.start();
+  } catch (error) {
+    status.textContent = "Couldn't start microphone. Please try again.";
+  }
+}
+
+function queueLiveTranslation(text, from, to) {
+  const result = document.getElementById("result");
+  const status = document.getElementById("status");
+
+  translationQueue = translationQueue.then(async () => {
+    try {
+      const url =
+        "https://api.mymemory.translated.net/get?q=" +
+        encodeURIComponent(text) +
+        "&langpair=" + encodeURIComponent(from + "|" + to);
+
+      const response = await fetch(url);
+
+      if (!response.ok) throw new Error("Network error");
+
+      const data = await response.json();
+
+      if (data.responseStatus !== 200) {
+        throw new Error("Translation unavailable");
+      }
+
+      if (result.textContent) result.textContent += " ";
+
+      result.textContent += data.responseData.translatedText;
+      status.textContent = "Live translation updating...";
+    } catch (error) {
+      result.textContent += "\n[This speech segment could not be translated.]";
+      status.textContent = "A translation request failed. Keep listening or try again.";
+    }
+  });
 }
 async function translateText() {
   const input = document.getElementById("source").value.trim();
