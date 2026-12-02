@@ -3,59 +3,113 @@
 <html>
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Live Speaker Test</title>
+  <title>Live Speech Test</title>
   <style>
     body {
       font-family: Arial, sans-serif;
-      text-align: center;
       padding: 25px;
     }
     button {
-      padding: 14px 22px;
-      font-size: 17px;
+      padding: 13px 18px;
+      font-size: 16px;
+      margin: 5px;
       border-radius: 10px;
     }
-    #status {
+    #transcript {
       margin-top: 25px;
-      font-size: 18px;
+      padding: 15px;
+      background: #f0f0f0;
+      border-radius: 10px;
+      min-height: 100px;
+      white-space: pre-wrap;
+      line-height: 1.5;
+    }
+    #status {
+      margin-top: 15px;
     }
   </style>
 </head>
 <body>
-  <h2>🎤 Live Speaker Test</h2>
-  <p>Let's test your microphone.</p>
+  <h2>🎤 Live Speech Test</h2>
+  <p>Speak naturally and watch your words appear.</p>
 
-  <button onclick="startMic()">Start Microphone</button>
-  <button onclick="stopMic()">Stop</button>
+  <button onclick="startListening()">Start Listening</button>
+  <button onclick="stopListening()">Stop</button>
 
-  <p id="status">Microphone is off.</p>
+  <p id="status">Ready.</p>
+  <div id="transcript">Your words will appear here...</div>
 
   <script>
-    let stream;
+    const SpeechRecognition =
+      window.SpeechRecognition ||
+      window.webkitSpeechRecognition;
 
-    async function startMic() {
-      const status = document.getElementById("status");
+    let recognition;
+    let finalText = "";
 
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          audio: true
-        });
-
-        status.textContent = "✅ Microphone is working!";
-      } catch (error) {
-        status.textContent = "Microphone error: " + error.message;
+    function startListening() {
+      if (!SpeechRecognition) {
+        document.getElementById("status").textContent =
+          "Speech recognition is not supported in this browser.";
+        return;
       }
+
+      finalText = "";
+      document.getElementById("transcript").textContent = "";
+      document.getElementById("status").textContent = "Starting...";
+
+      recognition = new SpeechRecognition();
+      recognition.lang = "en-US";
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      recognition.onstart = function() {
+        document.getElementById("status").textContent =
+          "🟢 Listening...";
+      };
+
+      recognition.onresult = function(event) {
+        let displayText = finalText;
+
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const words = event.results[i][0].transcript;
+
+          if (event.results[i].isFinal) {
+            finalText += words + " ";
+          }
+        }
+
+        displayText = finalText;
+
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (!event.results[i].isFinal) {
+            displayText += event.results[i][0].transcript;
+          }
+        }
+
+        document.getElementById("transcript").textContent =
+          displayText;
+      };
+
+      recognition.onerror = function(event) {
+        document.getElementById("status").textContent =
+          "Speech issue: " + event.error;
+      };
+
+      recognition.onend = function() {
+        document.getElementById("status").textContent =
+          "Listening stopped.";
+      };
+
+      recognition.start();
     }
 
-    function stopMic() {
-      if (stream) {
-        stream.getTracks().forEach(track => track.stop());
-        stream = null;
+    function stopListening() {
+      if (recognition) {
+        recognition.stop();
       }
-
-      document.getElementById("status").textContent =
-        "Microphone is off.";
     }
   </script>
 </body>
 </html>
+
