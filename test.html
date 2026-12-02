@@ -1,11 +1,61 @@
+
 <!DOCTYPE html>
 <html>
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Translator Test</title>
+  <title>Live Speaker Test</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 25px;
+    }
+    button {
+      padding: 14px 22px;
+      font-size: 17px;
+      border-radius: 10px;
+    }
+    #status {
+      margin-top: 25px;
+      font-size: 18px;
+    }
+  </style>
 </head>
 <body>
-  <h2>Live Speaker Test</h2>
-  <p>Our new translator experiment is coming soon!</p>
+  <h2>🎤 Live Speaker Test</h2>
+  <p>Let's test your microphone.</p>
+
+  <button onclick="startMic()">Start Microphone</button>
+  <button onclick="stopMic()">Stop</button>
+
+  <p id="status">Microphone is off.</p>
+
+  <script>
+    let stream;
+
+    async function startMic() {
+      const status = document.getElementById("status");
+
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: true
+        });
+
+        status.textContent = "✅ Microphone is working!";
+      } catch (error) {
+        status.textContent = "Microphone error: " + error.message;
+      }
+    }
+
+    function stopMic() {
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+      }
+
+      document.getElementById("status").textContent =
+        "Microphone is off.";
+    }
+  </script>
 </body>
 </html>
